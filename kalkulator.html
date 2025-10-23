@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalkulator + Konversi</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: url('https://i.pinimg.com/originals/67/c0/d6/67c0d6fcc599108ec9cb7800f310c2d6.png') no-repeat center center fixed; /* Ganti URL dengan gambar Doraemon yang sesuai */
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      flex-direction: column;
+      color: white;
+    }
+
+    .container {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      width: 320px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .display {
+      width: 100%;
+      height: 50px;
+      margin-bottom: 10px;
+      font-size: 20px;
+      text-align: right;
+      padding: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .buttons button {
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .buttons button small {
+      font-size: 10px;
+      display: block;
+      color: #555;
+    }
+
+    .buttons button:hover {
+      background: #ddd;
+    }
+
+    .operator {
+      background: #f39c12;
+      color: white;
+    }
+
+    .equal {
+      background: #27ae60;
+      color: white;
+      grid-column: span 2;
+    }
+
+    .currency-select {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    select {
+      flex: 1;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .convert-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      background: #2980b9;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .convert-btn:hover {
+      background: #1c5980;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kalkulator & Konversi</h2>
+    <input type="text" class="display" id="display" disabled>
+    <div class="buttons">
+      <button onclick="clearDisplay()">AC</button>
+      <button onclick="deleteChar()">DEL</button>
+      <button onclick="append('%')">%</button>
+      <button class="operator" onclick="append('/')">÷</button>
+
+      <button onclick="append('7')">7<small>Seven</small></button>
+      <button onclick="append('8')">8<small>Eight</small></button>
+      <button onclick="append('9')">9<small>Nine</small></button>
+      <button class="operator" onclick="append('*')">×</button>
+
+      <button onclick="append('4')">4<small>Four</small></button>
+      <button onclick="append('5')">5<small>Five</small></button>
+      <button onclick="append('6')">6<small>Six</small></button>
+      <button class="operator" onclick="append('-')">−</button>
+
+      <button onclick="append('1')">1<small>One</small></button>
+      <button onclick="append('2')">2<small>Two</small></button>
+      <button onclick="append('3')">3<small>Three</small></button>
+      <button class="operator" onclick="append('+')">+</button>
+
+      <button onclick="append('0')">0<small>Zero</small></button>
+      <button onclick="append('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <!-- Pilihan mata uang -->
+    <div class="currency-select">
+      <select id="from">
+        <option value="IDR">IDR</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+      <select id="to">
+        <option value="USD">USD</option>
+        <option value="IDR">IDR</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </div>
+    <button class="convert-btn" onclick="convert()">Konversi</button>
+  </div>
+
+  <script>
+    // Kalkulator
+    function append(value) {
+      document.getElementById("display").value += value;
+    }
+
+    function clearDisplay() {
+      document.getElementById("display").value = "";
+    }
+
+    function deleteChar() {
+      let current = document.getElementById("display").value;
+      document.getElementById("display").value = current.slice(0, -1);
+    }
+
+    function calculate() {
+      try {
+        document.getElementById("display").value = eval(document.getElementById("display").value);
+      } catch {
+        document.getElementById("display").value = "Error";
+      }
+    }
+
+    // Kurs statis
+    const rates = {
+      "IDR": {"USD": 0.000065, "EUR": 0.000061},
+      "USD": {"IDR": 15400, "EUR": 0.94},
+      "EUR": {"IDR": 16500, "USD": 1.06}
+    };
+
+    function convert() {
+      let amount = parseFloat(document.getElementById("display").value);
+      let from = document.getElementById("from").value;
+      let to = document.getElementById("to").value;
+
+      if (isNaN(amount)) {
+        document.getElementById("display").value = "⚠️ Masukkan angka!";
+        return;
+      }
+
+      if (from === to) {
+        document.getElementById("display").value = amount + " " + to;
+        return;
+      }
+
+      if (!rates[from] || !rates[from][to]) {
+        document.getElementById("display").value = "⚠️ Kurs tidak tersedia!";
+        return;
+      }
+
+      let result = amount * rates[from][to];
+      document.getElementById("display").value =
+        amount + " " + from + " = " + result.toFixed(2) + " " + to;
+    }
+  </script>
+</body>
+</html>
